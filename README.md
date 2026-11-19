@@ -524,3 +524,110 @@ docker build -f reporting-service/Dockerfile -t reporting-service .
 ```
 
 
+
+
+
+
+
+
+
+
+
+# Лабораторна робота №9: Interservice communication
+
+`reporting-service` (сервіс A) запитує дані у `book-service` (сервіс B) через єдиний інтерфейс. Транспорт (HTTP або gRPC) вибирається властивістю конфігурації.
+
+## Бізнес-дії
+
+| # | Дія | REST у book-service | gRPC rpc |
+|---|-----|---------------------|----------|
+| 1 | Усі книжки | `GET /api/books` | `ListBooks` |
+| 2 | Книжка за id | `GET /api/books/{id}` | `GetBook` |
+| 3 | Кількість книжок за статусом | `GET /api/books/count?status=` | `CountByStatus` |
+
+## Архітектура
+
+```
+reporting-service                                   book-service
+┌───────────────────────────────┐                   ┌──────────────────────┐
+│ ReportController / сервіси    │                   │ REST  :8080          │
+│   ↓ (порти)                   │   HTTP (+JWT)     │ gRPC  :9091 (opt-in) │
+│ BookCatalog, BookLookup,      │ ────────────────► │                      │
+│ ReadingStats                  │   gRPC            │                      │
+│   ↓                           │ ────────────────► │                      │
+│ RestBookServiceClient | Grpc… │                   └──────────────────────┘
+└───────────────────────────────┘
+```
+
+Модулі: `book-contract` (єдиний `.proto`, Java-класи генеруються під час збірки), `common`, `book-service`, `reporting-service`.
+
+## Що реалізовано
+
+- **Порти** (`port/`): `BookCatalog`, `BookLookup`, `ReadingStats`, об'єднані в `BookServiceGateway`. Їх використовують контролер і сервіси.
+- **HTTP-адаптер**: декларативний клієнт `@HttpExchange` (`BookServiceHttpApi`) поверх `RestClient` з OAuth2-токеном.
+- **gRPC-контракт**: `book-contract/src/main/proto/book_query.proto`.
+- **gRPC-сервер** (`book-service`): стартує і зупиняється разом із застосунком (`SmartLifecycle`), за замовчуванням вимкнений, порт із налаштувань. Якщо книжки немає, повертає статус `NOT_FOUND`.
+- **gRPC-адаптер** (`reporting-service`): канал із конфігурації, `deadline` на кожен виклик.
+- **Вибір адаптера**: `book-service.client=http|grpc`. Невідоме значення зупиняє запуск із помилкою `Unknown book-service.client=...`.
+- **Єдина обробка помилок**: власні винятки `BookNotFoundException` та `BookServiceUnavailableException`; `GlobalExceptionHandler` повертає `404` і `503`. Типи `RestClientException`, `HttpClientErrorException`, `StatusRuntimeException` не виходять за межі адаптерів.
+
+## Конфігурація
+
+| Властивість | Змінна оточення | За замовчуванням |
+|-------------|-----------------|------------------|
+| `book-service.client` | `BOOK_SERVICE_CLIENT` | `http` |
+| `book-service.rest.url` | `BOOK_SERVICE_URL` | `http://localhost:8080` |
+| `book-service.rest.connect-timeout` | — | `2s` |
+| `book-service.rest.read-timeout` | — | `5s` |
+| `book-service.grpc.host` | `BOOK_SERVICE_GRPC_HOST` | `localhost` |
+| `book-service.grpc.port` | `BOOK_SERVICE_GRPC_PORT` | `9091` |
+| `book-service.grpc.deadline` | — | `3s` |
+| `app.grpc.server.enabled` (book-service) | `APP_GRPC_SERVER_ENABLED` | `false` |
+| `app.grpc.server.port` (book-service) | `APP_GRPC_SERVER_PORT` | `9091` |
+
+У Docker адреси перевизначаються змінними оточення в `docker-compose.yml`.
+
+## Обробка помилок
+
+| Ситуація | HTTP-адаптер | gRPC-адаптер | Результат |
+|----------|--------------|--------------|-----------|
+| Не знайдено | `404` | `NOT_FOUND` | `BookNotFoundException` → **404** |
+| Відмова з'єднання | `ResourceAccessException` | `UNAVAILABLE` | `BookServiceUnavailableException` → **503** |
+| Тайм-аут / deadline | read/connect timeout | `DEADLINE_EXCEEDED` | `BookServiceUnavailableException` → **503** |
+| 5xx або інший статус | `HttpServerErrorException` тощо | будь-який код, окрім `NOT_FOUND` | `BookServiceUnavailableException` → **503** |
+
+## Запуск
+
+```bash
+docker compose up -d --build            # транспорт за замовчуванням: HTTP
+```
+
+Перемкнути транспорт на gRPC:
+
+```powershell
+$env:BOOK_SERVICE_CLIENT = "grpc"
+docker compose up -d reporting-service
+```
+
+Перевірка (ендпоінти `reporting-service`):
+
+```bash
+curl -i http://localhost:8081/api/reports/stats/READING     # дія 3
+curl -i http://localhost:8081/api/reports/books/1           # дія 2
+curl -i http://localhost:8081/api/reports/books/99999       # 404
+```
+
+## Тести
+
+```bash
+./mvnw -pl reporting-service -am test
+```
+
+- `RestBookServiceClientTest`: HTTP-адаптер, переклад 404, 5xx і збою з'єднання.
+- `GrpcBookServiceClientTest`: gRPC-адаптер через in-process сервер, `NOT_FOUND`, `INTERNAL`, `deadline`, недоступний сервер.
+- `BookServiceClientConfigTest`: вибір адаптера та падіння на невідомому значенні.
+- `ReportControllerErrorTest`: відповіді `404` і `503` обробника.
+
+## Примітка
+
+gRPC-порт не захищений автентифікацією (REST захищений JWT). У реальному проєкті додали б `ServerInterceptor` з перевіркою токена.
