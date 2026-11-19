@@ -2,8 +2,8 @@ package com.booktracker.reporting.service;
 
 import com.booktracker.booktracker.dto.BookDto;
 import com.booktracker.booktracker.entity.ReadingStatus;
-import com.booktracker.reporting.client.BookClient;
 import com.booktracker.reporting.entity.ReadingReport;
+import com.booktracker.reporting.port.BookCatalog;
 import com.booktracker.reporting.repository.ReadingReportRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,7 +18,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ReadingReportService {
 
-    private final BookClient bookClient;
+    private final BookCatalog bookClient;
     private final ReadingReportRepository reportRepository;
     private final Clock clock;
 

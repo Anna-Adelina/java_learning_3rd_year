@@ -1,15 +1,15 @@
 package com.booktracker.reporting.controller;
 
+import com.booktracker.booktracker.dto.BookDto;
+import com.booktracker.booktracker.entity.ReadingStatus;
 import com.booktracker.reporting.entity.ReadingReport;
+import com.booktracker.reporting.port.BookLookup;
+import com.booktracker.reporting.port.ReadingStats;
 import com.booktracker.reporting.repository.ReadingReportRepository;
 import com.booktracker.reporting.service.ReadingReminderService;
 import com.booktracker.reporting.service.ReadingReportService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import com.booktracker.reporting.entity.BookActivity;
 import com.booktracker.reporting.repository.BookActivityRepository;
 
@@ -26,6 +26,8 @@ public class ReportController {
     private final ReadingReportService reportService;
     private final ReadingReminderService reminderService;
     private final BookActivityRepository activityRepository;
+    private final BookLookup bookLookup;
+    private final ReadingStats readingStats;
 
     @GetMapping
     public List<ReadingReport> list() {
@@ -45,5 +47,17 @@ public class ReportController {
     @PostMapping("/reminders")
     public Map<String, Integer> reminders() {
         return Map.of("sent", reminderService.sendReminders(7, 100));
+    }
+
+    /** Дія 2: книжка за id. Немає книжки = 404, book-service недоступний = 503. */
+    @GetMapping("/books/{id}")
+    public BookDto book(@PathVariable long id) {
+        return bookLookup.findById(id);
+    }
+
+    /** Дія 3: скільки книжок мають статус. */
+    @GetMapping("/stats/{status}")
+    public Map<String, Object> stats(@PathVariable ReadingStatus status) {
+        return Map.of("status", status, "count", readingStats.countByStatus(status));
     }
 }

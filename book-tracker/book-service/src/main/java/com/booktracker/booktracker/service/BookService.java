@@ -46,6 +46,10 @@ public class BookService {
         return bookMapper.toDto(book);
     }
 
+    public long countByStatus(ReadingStatus status) {
+        return bookRepository.countByReadingStatus(status);
+    }
+
     @Transactional
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @RetryOnTransientFailure(maxAttempts = 3)

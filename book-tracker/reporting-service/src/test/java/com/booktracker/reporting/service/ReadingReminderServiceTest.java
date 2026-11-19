@@ -2,9 +2,9 @@ package com.booktracker.reporting.service;
 
 import com.booktracker.booktracker.dto.BookDto;
 import com.booktracker.booktracker.entity.ReadingStatus;
-import com.booktracker.reporting.client.BookClient;
 import com.booktracker.reporting.entity.ReminderLog;
 import com.booktracker.reporting.notification.NotificationService;
+import com.booktracker.reporting.port.BookCatalog;
 import com.booktracker.reporting.repository.ReminderLogRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,7 +33,7 @@ class ReadingReminderServiceTest {
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 11, 4, 10, 0);
 
     @Mock
-    BookClient bookClient;
+    BookCatalog bookClient;
 
     @Mock
     ReminderLogRepository reminderLogRepository;

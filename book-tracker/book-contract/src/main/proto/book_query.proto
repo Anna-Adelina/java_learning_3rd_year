@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package booktracker.contract.v1;
+
+option java_multiple_files = true;
+option java_package = "com.booktracker.contract.grpc";
+
+service BookQueryService {
+  rpc ListBooks (ListBooksRequest) returns (ListBooksResponse);
+  rpc GetBook (GetBookRequest) returns (BookMessage);
+  rpc CountByStatus (CountByStatusRequest) returns (CountByStatusResponse);
+}
+
+enum ReadingStatusProto {
+  READING_STATUS_UNSPECIFIED = 0;
+  READING_STATUS_PLANNED = 1;
+  READING_STATUS_READING = 2;
+  READING_STATUS_FINISHED = 3;
+}
+
+message BookMessage {
+  int64 id = 1;
+  string title = 2;
+  int64 author_id = 3;
+  ReadingStatusProto reading_status = 4;
+  optional int32 total_pages = 5;   // optional: у BookDto це nullable Integer
+  optional int32 pages_read = 6;
+  string created_at = 7;            // ISO-8601, порожній рядок = немає
+  string created_by = 8;
+}
+
+message ListBooksRequest {}
+message ListBooksResponse { repeated BookMessage books = 1; }
+
+message GetBookRequest { int64 id = 1; }
+
+message CountByStatusRequest { ReadingStatusProto status = 1; }
+message CountByStatusResponse { int64 count = 1; }

@@ -2,9 +2,9 @@ package com.booktracker.reporting.service;
 
 import com.booktracker.booktracker.dto.BookDto;
 import com.booktracker.booktracker.entity.ReadingStatus;
-import com.booktracker.reporting.client.BookClient;
 import com.booktracker.reporting.entity.ReminderLog;
 import com.booktracker.reporting.notification.NotificationService;
+import com.booktracker.reporting.port.BookCatalog;
 import com.booktracker.reporting.repository.ReminderLogRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,10 +20,11 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ReadingReminderService {
 
-    private final BookClient bookClient;
+    private final BookCatalog bookClient;
     private final ReminderLogRepository reminderLogRepository;
     private final NotificationService notificationService;
     private final Clock clock;
+
 
     @Transactional
     public int sendReminders(int remindEveryDays, int batchLimit) {

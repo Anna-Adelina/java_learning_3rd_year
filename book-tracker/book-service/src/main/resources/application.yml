@@ -47,3 +47,9 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: http://localhost:9090/realms/book-tracker
+
+app:
+  grpc:
+    server:
+      enabled: false      # за замовчуванням вимкнено
+      port: 9091

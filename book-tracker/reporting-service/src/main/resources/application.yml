@@ -50,4 +50,12 @@ spring:
             token-uri: http://localhost:9090/realms/book-tracker/protocol/openid-connect/token
 
 book-service:
-  url: http://localhost:8080
+  client: ${BOOK_SERVICE_CLIENT:http}
+  rest:
+    url: ${BOOK_SERVICE_URL:http://localhost:8080}
+    connect-timeout: 2s
+    read-timeout: 5s
+  grpc:
+    host: ${BOOK_SERVICE_GRPC_HOST:localhost}
+    port: ${BOOK_SERVICE_GRPC_PORT:9091}
+    deadline: 3s

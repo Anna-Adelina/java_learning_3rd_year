@@ -8,6 +8,7 @@ import com.booktracker.booktracker.dto.BookBulkRequest;
 import com.booktracker.booktracker.dto.BookDetailsDto;
 import com.booktracker.booktracker.dto.BookDto;
 import com.booktracker.booktracker.service.BookService;
+import com.booktracker.booktracker.entity.ReadingStatus;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -28,6 +29,11 @@ public class BookController {
     @GetMapping
     public List<BookDto> findAll() {
         return bookService.findAll();
+    }
+
+    @GetMapping("/count")
+    public long countByStatus(@RequestParam ReadingStatus status) {
+        return bookService.countByStatus(status);
     }
 
     @GetMapping("/{id}")

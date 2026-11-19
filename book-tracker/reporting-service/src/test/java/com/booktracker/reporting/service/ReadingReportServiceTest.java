@@ -2,7 +2,7 @@ package com.booktracker.reporting.service;
 
 import com.booktracker.booktracker.dto.BookDto;
 import com.booktracker.booktracker.entity.ReadingStatus;
-import com.booktracker.reporting.client.BookClient;
+import com.booktracker.reporting.port.BookCatalog;
 import com.booktracker.reporting.entity.ReadingReport;
 import com.booktracker.reporting.repository.ReadingReportRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,7 +34,7 @@ class ReadingReportServiceTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 11, 4);
 
     @Mock
-    BookClient bookClient;
+    BookCatalog bookClient;
 
     @Mock
     ReadingReportRepository reportRepository;
