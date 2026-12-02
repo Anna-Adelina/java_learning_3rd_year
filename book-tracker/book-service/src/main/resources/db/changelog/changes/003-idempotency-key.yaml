@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-create-idempotency-key-table
+      author: anne
+      changes:
+        - createTable:
+            tableName: idempotency_key
+            columns:
+              - column: { name: id, type: BIGINT, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: username, type: VARCHAR(100), constraints: { nullable: false } }
+              - column: { name: idempotency_key, type: VARCHAR(255), constraints: { nullable: false } }
+              - column: { name: response_status, type: INT }
+              - column: { name: response_content_type, type: VARCHAR(100) }
+              - column: { name: response_body, type: VARCHAR(8000) }
+              - column: { name: created_at, type: TIMESTAMP, constraints: { nullable: false } }
+        - addUniqueConstraint:
+            tableName: idempotency_key
+            columnNames: username, idempotency_key
+            constraintName: uq_idempotency_user_key

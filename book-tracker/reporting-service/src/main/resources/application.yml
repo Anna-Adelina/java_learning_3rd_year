@@ -59,3 +59,29 @@ book-service:
     host: ${BOOK_SERVICE_GRPC_HOST:localhost}
     port: ${BOOK_SERVICE_GRPC_PORT:9091}
     deadline: 3s
+
+resilience4j:
+  retry:
+    instances:
+      bookService:
+        max-attempts: 3            # всього спроб (1 основна + 2 повтори)
+        wait-duration: 500ms       # пауза між спробами
+        retry-exceptions:          # повторюємо ЛИШЕ тимчасове
+          - com.booktracker.reporting.exception.BookServiceUnavailableException
+        ignore-exceptions:         # ці повторювати марно
+          - com.booktracker.reporting.exception.BookNotFoundException
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
+  circuitbreaker:
+    instances:
+      bookService:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10                  # розмір вікна
+        minimum-number-of-calls: 5               # скільки викликів потрібно, щоб рахувати %
+        failure-rate-threshold: 50               # поріг, % збоїв → розмикаємо
+        wait-duration-in-open-state: 10s         # скільки чекаємо у розімкненому стані
+        permitted-number-of-calls-in-half-open-state: 3   # пробні запити
+        automatic-transition-from-open-to-half-open-enabled: true
+        record-exceptions:                       # що вважається збоєм
+          - com.booktracker.reporting.exception.BookServiceUnavailableException
+        ignore-exceptions:                       # «не знайдено» збоєм не вважаємо
+          - com.booktracker.reporting.exception.BookNotFoundException

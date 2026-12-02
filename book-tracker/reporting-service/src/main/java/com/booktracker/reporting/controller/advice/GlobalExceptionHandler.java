@@ -2,6 +2,7 @@ package com.booktracker.reporting.controller.advice;
 
 import com.booktracker.reporting.exception.BookNotFoundException;
 import com.booktracker.reporting.exception.BookServiceUnavailableException;
+import com.booktracker.reporting.exception.BookServiceCircuitOpenException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,15 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BookNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleNotFound(BookNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body(HttpStatus.NOT_FOUND, ex.getMessage()));
+    }
+
+    @ExceptionHandler(BookServiceCircuitOpenException.class)
+    public ResponseEntity<Map<String, Object>> handleCircuitOpen(BookServiceCircuitOpenException ex) {
+        log.warn("Rejected by circuit breaker: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(body(HttpStatus.SERVICE_UNAVAILABLE,
+                        "book-service is temporarily unavailable: the circuit breaker is open "
+                                + "after repeated failures, requests are rejected for now. Please try again later"));
     }
 
     @ExceptionHandler(BookServiceUnavailableException.class)

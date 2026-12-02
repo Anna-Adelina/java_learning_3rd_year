@@ -40,6 +40,7 @@ services:
       # Keycloak для браузера і для контейнера має бути за ОДНИМ адресом (див. пояснення нижче)
       SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAK_ISSUER_URI: http://host.docker.internal:9090/realms/book-tracker
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://host.docker.internal:9090/realms/book-tracker
+      SPRING_H2_CONSOLE_SETTINGS_WEB_ALLOW_OTHERS: "true"   # ТИМЧАСОВО, лише для тесту
     ports:
       - "8080:8080"
       - "9091:9091"                  # нове: gRPC
@@ -64,10 +65,35 @@ services:
       BOOK_SERVICE_GRPC_PORT: 9091                          # нове
       BOOK_SERVICE_CLIENT: ${BOOK_SERVICE_CLIENT:-http}     # нове: http | grpc
       SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAK_TOKEN_URI: http://host.docker.internal:9090/realms/book-tracker/protocol/openid-connect/token
+      SPRING_DATASOURCE_URL: jdbc:h2:file:./data/reporting;AUTO_SERVER=TRUE
+      INSTANCE_NAME: reporting-1
+      LOGGING_LEVEL_NET_JAVACRUMBS_SHEDLOCK: DEBUG     # щоб бачити «Not executing ... It's locked»
     ports:
       - "8081:8081"
     volumes:
       - reporting_data:/app/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  reporting-service-2:               # другий інстанс для ЛР10 (ShedLock)
+    image: book-tracker-reporting-service:latest
+    container_name: reporting-service-2
+    profiles: ["second-instance"]
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      BOOK_SERVICE_URL: http://book-service:8080
+      BOOK_SERVICE_GRPC_HOST: book-service
+      BOOK_SERVICE_GRPC_PORT: 9091
+      BOOK_SERVICE_CLIENT: ${BOOK_SERVICE_CLIENT:-http}
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAK_TOKEN_URI: http://host.docker.internal:9090/realms/book-tracker/protocol/openid-connect/token
+      SPRING_DATASOURCE_URL: jdbc:h2:file:./data/reporting;AUTO_SERVER=TRUE
+      INSTANCE_NAME: reporting-2
+      LOGGING_LEVEL_NET_JAVACRUMBS_SHEDLOCK: DEBUG
+    ports:
+      - "8082:8081"
+    volumes:
+      - reporting_data:/app/data     # та сама БД, що й у першого інстансу
     depends_on:
       rabbitmq:
         condition: service_healthy

@@ -6,6 +6,9 @@ import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import com.booktracker.booktracker.idempotency.IdempotencyFilter;
+import com.booktracker.booktracker.idempotency.IdempotencyService;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 
 @Configuration
 @EnableMethodSecurity
@@ -13,17 +16,18 @@ public class SecurityConfig {
 
     @Bean
     @Order(1)
-    public SecurityFilterChain apiFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain apiFilterChain(HttpSecurity http, IdempotencyService idempotencyService) throws Exception {
         http
                 .securityMatcher("/api/**")
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/authors/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
-                .csrf(csrf -> csrf.disable()) //кукі нам не потрібні
+                .csrf(csrf -> csrf.disable())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt ->
-                        jwt.jwtAuthenticationConverter(new KeycloakRoleConverter()) //дістає ролі з токена
-                ));
+                        jwt.jwtAuthenticationConverter(new KeycloakRoleConverter())
+                ))
+                .addFilterAfter(new IdempotencyFilter(idempotencyService), AuthorizationFilter.class);
 
         return http.build();
     }
