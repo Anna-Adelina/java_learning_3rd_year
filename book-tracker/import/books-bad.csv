@@ -1,0 +1,8 @@
+title,authorId,readingStatus,totalPages,pagesRead
+Foundation,1,READING,300,50
+,1,PLANNED,100,0
+Broken Row,1,READING
+Neuromancer,999,PLANNED,250,0
+Snow Crash,1,SOMETIMES,400,10
+Hyperion,1,READING,abc,5
+Dune Messiah,1,PLANNED,350,0

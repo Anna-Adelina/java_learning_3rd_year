@@ -9,3 +9,5 @@ databaseChangeLog:
       file: db/changelog/changes/004-audit-fields.yaml
   - include:
       file: db/changelog/changes/005-envers.yaml
+  - include:
+      file: db/changelog/changes/006-batch-schema.yaml

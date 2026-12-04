@@ -1,7 +1,9 @@
 package com.booktracker.booktracker.controller.advice;
 
 import com.booktracker.booktracker.service.exception.EntityNotFoundException;
+import com.booktracker.booktracker.service.exception.ImportConflictException;
 import com.booktracker.booktracker.service.exception.TooManyRequestsException;
+import com.booktracker.booktracker.service.exception.InvalidFileNameException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -48,6 +50,16 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .header(HttpHeaders.RETRY_AFTER, "5")
                 .body(buildBody(HttpStatus.SERVICE_UNAVAILABLE, "Server is busy, please try again later"));
+    }
+
+    @ExceptionHandler(ImportConflictException.class)
+    public ResponseEntity<Map<String, Object>> handleImportConflict(ImportConflictException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(buildBody(HttpStatus.CONFLICT, ex.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidFileNameException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidFileName(InvalidFileNameException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(buildBody(HttpStatus.BAD_REQUEST, ex.getMessage()));
     }
 
     private Map<String, Object> buildBody(HttpStatus status, String message) {

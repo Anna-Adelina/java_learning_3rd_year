@@ -32,6 +32,12 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
 
+  batch:
+    job:
+      enabled: false              # не запускати job самому при старті застосунку
+    jdbc:
+      initialize-schema: never    # таблиці Batch створює Liquibase, а не Spring
+
   security:
     oauth2:
       client:
@@ -53,3 +59,7 @@ app:
     server:
       enabled: false      # за замовчуванням вимкнено
       port: 9091
+  csv-import:
+    chunk-size: 3
+    skip-limit: 5
+    directory: import

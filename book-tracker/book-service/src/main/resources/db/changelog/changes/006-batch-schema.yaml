@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 012-spring-batch-schema
+      author: anne
+      changes:
+        - sqlFile:
+            path: db/changelog/sql/spring-batch-schema-h2.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            endDelimiter: ";"
+            stripComments: true

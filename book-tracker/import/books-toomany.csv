@@ -1,0 +1,8 @@
+title,authorId,readingStatus,totalPages,pagesRead
+Good Omens,1,PLANNED,400,0
+,1,PLANNED,100,0
+No Author,999,PLANNED,100,0
+Bad Status,1,MAYBE,100,0
+Bad Pages,1,READING,xyz,5
+Over Read,1,READING,100,500
+Finished Wrong,1,FINISHED,200,150

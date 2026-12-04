@@ -22,6 +22,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/authors/**").hasRole("ADMIN")
                         .requestMatchers("/api/history/**").hasRole("ADMIN")
+                        .requestMatchers("/api/imports/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .csrf(csrf -> csrf.disable())
