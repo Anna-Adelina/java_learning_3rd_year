@@ -631,3 +631,51 @@ curl -i http://localhost:8081/api/reports/books/99999       # 404
 ## Примітка
 
 gRPC-порт не захищений автентифікацією (REST захищений JWT). У реальному проєкті додали б `ServerInterceptor` з перевіркою токена.
+
+
+# Лабораторна робота №11: Auditing
+
+Аудит змін (Spring Data Auditing + Hibernate Envers) та імпорт CSV через Spring Batch.
+
+## Що реалізовано
+
+| Блок | Реалізація |
+|---|---|
+| Audit fields | `createdAt`, `createdBy`, `updatedAt`, `updatedBy` у `Author`, `Book`, `Genre` (базовий клас `Auditable`) |
+| Хто змінив | `SecurityAuditorAware` бере користувача з `SecurityContext` |
+| Немає користувача | Повертається `system` |
+| History | Hibernate Envers: версія, автор і час ревізії (`AuditRevision`) |
+| `@NotAudited` | `Genre.description`: другорядний текст, його правки не варті окремої ревізії. Також `updatedAt`/`updatedBy` (ці дані вже є в ревізії) |
+| Імпорт | Spring Batch: `FlatFileItemReader` → `BookImportProcessor` → writer, chunk-oriented |
+| Схема БД | Тільки Liquibase-міграції (`ddl-auto: validate`, `batch.jdbc.initialize-schema: never`) |
+
+## Конфігурація імпорту (`application.yml`)
+
+```yaml
+app:
+  csv-import:
+    chunk-size: 3
+    skip-limit: 5
+    directory: import
+```
+
+## Endpoints
+
+Усі доступні лише для ролі `ADMIN`.
+
+| Метод | URL | Результат |
+|---|---|---|
+| `GET` | `/api/history/{genres\|books\|authors}/{id}` | Історія ревізій сутності |
+| `POST` | `/api/imports/books?file=books.csv` | `202 Accepted` + `executionId` |
+| `POST` | `/api/imports/books?file=books.csv&force=true` | Свідомий повторний запуск |
+| `GET` | `/api/imports/{executionId}` | Статус і лічильники read / written / filtered / skipped |
+
+## Правила імпорту
+
+- **Нова книга** (за парою title + authorId) створюється, **наявна** з іншими даними оновлюється.
+- **Без змін**: processor повертає `null`, рядок відфільтровується (`filtered`).
+- **Некоректний рядок** пропускається (skip) і логується з номером рядка та причиною. Ліміт: 5 skip, на шостому крок завершується зі статусом `FAILED`.
+- **Власна identity**: імпорт працює від імені `import-job`, тому в audit видно, що зміну зробив імпорт, а не людина.
+- **Повторний імпорт** того самого файлу (порівняння SHA-256) дає `409 Conflict`. Обійти можна параметром `force=true`.
+- **Path traversal**: ім'я файлу нормалізується, шлях має лишатися всередині папки `import`, інакше `400`.
+
