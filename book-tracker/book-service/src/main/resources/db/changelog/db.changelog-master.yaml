@@ -5,3 +5,7 @@ databaseChangeLog:
       file: db/changelog/changes/002-book-reading-progress.yaml
   - include:
       file: db/changelog/changes/003-idempotency-key.yaml
+  - include:
+      file: db/changelog/changes/004-audit-fields.yaml
+  - include:
+      file: db/changelog/changes/005-envers.yaml

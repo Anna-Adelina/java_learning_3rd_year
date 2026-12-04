@@ -12,6 +12,5 @@ public interface BookMapper {
     BookDto toDto(Book book);
 
     @Mapping(target = "author", ignore = true)
-    @Mapping(target = "createdAt", ignore = true)
     Book toEntity(BookDto dto);
 }

@@ -2,8 +2,7 @@ package com.booktracker.booktracker.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
-import java.time.LocalDateTime;
+import org.hibernate.envers.Audited;
 
 @Entity
 @Table(name = "book")
@@ -12,7 +11,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Book {
+@Audited
+public class Book extends Auditable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,15 +29,10 @@ public class Book {
     @Column(name = "reading_status", nullable = false)
     private ReadingStatus readingStatus;
 
-    @Column(name = "created_at", updatable = false, insertable = false)
-    private LocalDateTime createdAt;
-
     @Column(name = "total_pages")
     private Integer totalPages;
 
     @Column(name = "pages_read")
     private Integer pagesRead;
 
-    @Column(name = "created_by", updatable = false)
-    private String createdBy;
 }

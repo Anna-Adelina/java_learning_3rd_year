@@ -1,0 +1,94 @@
+databaseChangeLog:
+  - changeSet:
+      id: 008-create-revinfo
+      author: anne
+      changes:
+        - createTable:
+            tableName: revinfo
+            columns:
+              - column: { name: rev, type: BIGINT, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: revtstmp, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: username, type: VARCHAR(100), constraints: { nullable: false } }
+
+  - changeSet:
+      id: 009-create-author-aud
+      author: anne
+      changes:
+        - createTable:
+            tableName: author_aud
+            columns:
+              - column: { name: id, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: rev, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: revtype, type: TINYINT }
+              - column: { name: first_name, type: VARCHAR(100) }
+              - column: { name: last_name, type: VARCHAR(100) }
+              - column: { name: created_at, type: TIMESTAMP }
+              - column: { name: created_by, type: VARCHAR(100) }
+              - column: { name: updated_at, type: TIMESTAMP }
+              - column: { name: updated_by, type: VARCHAR(100) }
+        - addPrimaryKey:
+            tableName: author_aud
+            columnNames: id, rev
+            constraintName: pk_author_aud
+        - addForeignKeyConstraint:
+            baseTableName: author_aud
+            baseColumnNames: rev
+            referencedTableName: revinfo
+            referencedColumnNames: rev
+            constraintName: fk_author_aud_rev
+
+  - changeSet:
+      id: 010-create-book-aud
+      author: anne
+      changes:
+        - createTable:
+            tableName: book_aud
+            columns:
+              - column: { name: id, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: rev, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: revtype, type: TINYINT }
+              - column: { name: title, type: VARCHAR(255) }
+              - column: { name: author_id, type: BIGINT }
+              - column: { name: reading_status, type: VARCHAR(20) }
+              - column: { name: total_pages, type: INT }
+              - column: { name: pages_read, type: INT }
+              - column: { name: created_at, type: TIMESTAMP }
+              - column: { name: created_by, type: VARCHAR(100) }
+              - column: { name: updated_at, type: TIMESTAMP }
+              - column: { name: updated_by, type: VARCHAR(100) }
+        - addPrimaryKey:
+            tableName: book_aud
+            columnNames: id, rev
+            constraintName: pk_book_aud
+        - addForeignKeyConstraint:
+            baseTableName: book_aud
+            baseColumnNames: rev
+            referencedTableName: revinfo
+            referencedColumnNames: rev
+            constraintName: fk_book_aud_rev
+
+  - changeSet:
+      id: 011-create-genre-aud
+      author: anne
+      changes:
+        - createTable:
+            tableName: genre_aud
+            columns:
+              - column: { name: id, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: rev, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: revtype, type: TINYINT }
+              - column: { name: name, type: VARCHAR(100) }
+              - column: { name: created_at, type: TIMESTAMP }
+              - column: { name: created_by, type: VARCHAR(100) }
+              - column: { name: updated_at, type: TIMESTAMP }
+              - column: { name: updated_by, type: VARCHAR(100) }
+        - addPrimaryKey:
+            tableName: genre_aud
+            columnNames: id, rev
+            constraintName: pk_genre_aud
+        - addForeignKeyConstraint:
+            baseTableName: genre_aud
+            baseColumnNames: rev
+            referencedTableName: revinfo
+            referencedColumnNames: rev
+            constraintName: fk_genre_aud_rev
